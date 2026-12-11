@@ -1,5 +1,36 @@
 # Releases
 
+## v1.6.5
+
+Three more docstring corrections so the documentation matches
+the code (documentation-only; no runtime change).
+
+- **`items/management/commands/import_legacy_dump.py`** -
+  `_import_authorgroups` said the pass "is created last so both sides
+  of the FK already exist". `_import_pagehits` actually runs after it
+  in `handle`, so "last" is wrong. What the pass needs is for
+  `Author` rows (from `_import_lookup_models`) and `Item` rows (from
+  `_import_subclasses`) to exist by the time it runs - the pagehit
+  pass is unrelated. Docstring rewritten to name the two predecessors
+  and to state explicitly that it is not the final pass.
+- **`items/models.py`** - `Book._book_byline` said an editors-only
+  volume renders as `<editors> (eds.):`. The suffix is actually
+  chosen by `self.editors.count() > 1` (`"eds."` only above one),
+  so a single-editor volume renders `<editors> (ed.)` instead; this
+  is pinned by `TestBookFullCitation.test_single_editor_renders_singular_suffix`.
+  The trailing colon in the example is also added by `full_citation`,
+  not this helper. Rewritten to show both singular and plural forms
+  and to note that the colon comes from the caller.
+- **`items/management/commands/import_legacy_dump.py`** -
+  `_merge_item_fields` said only tags / authors M2Ms are dropped in
+  the merge. The code also pops `editors` and `supervisors`
+  (subclass-specific M2Ms that come in on the subclass record), which
+  are then reattached by `_apply_subclass_m2ms`. Docstring rewritten
+  to list all four dropped M2Ms and to name the two passes that put
+  them back.
+
+PATCH bump - documentation only.
+
 ## v1.6.4
 
 Docstring corrections and one surgical bug fix, so the documentation

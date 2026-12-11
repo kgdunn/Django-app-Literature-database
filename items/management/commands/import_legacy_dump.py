@@ -320,8 +320,11 @@ class Command(BaseCommand):
         counts: Counter,
     ) -> None:
         """AuthorGroup is the through-table linking Item.authors. Each row
-        carries (author_id, item_id, order). Created last so both sides
-        of the FK already exist.
+        carries (author_id, item_id, order). Scheduled after
+        ``_import_lookup_models`` (which creates ``Author`` rows) and
+        ``_import_subclasses`` (which creates ``Item`` rows via each
+        subclass), so both sides of the FK already exist by the time this
+        runs. Not the last pass overall - ``_import_pagehits`` follows.
         """
         for r in by_model.get("items.authorgroup", []):
             counts["items.authorgroup"] += 1
@@ -360,8 +363,11 @@ class Command(BaseCommand):
         """Merge parent ``items.item`` fields with subclass fields. The
         subclass record's ``item_ptr`` is dropped (Django sets that
         automatically when we save the subclass with ``pk=<legacy id>``).
-        Tags / authors M2Ms are also dropped here — they're applied in a
-        separate pass after the parent rows exist.
+        Every M2M is also stripped from the merged payload: ``tags`` and
+        ``authors`` from the parent (listed in ``_M2M_FIELDS['items.item']``)
+        and the subclass-specific ``editors`` / ``supervisors`` by name.
+        Those are re-attached after the parent rows exist by
+        ``_apply_item_tags`` and ``_apply_subclass_m2ms`` respectively.
         """
         merged = dict(parent_fields)
         merged.update(subclass_fields)
