@@ -554,7 +554,10 @@ class Book(Item):
         """Compose the leading byline for ``full_citation``. Authors come
         first; if editors are also present (e.g. an authored monograph in an
         edited series) they're appended with the ``(ed.)`` / ``(eds.)``
-        suffix. An editors-only volume renders as "<editors> (eds.):"."""
+        suffix. An editors-only volume renders as "<editors> (ed.)" for a
+        single editor and "<editors> (eds.)" for two or more; the trailing
+        colon seen in the final citation is added by ``full_citation``,
+        not this helper."""
         authors_html = self.full_author_listing
         editors_html = self.full_editor_listing
         if not editors_html:
