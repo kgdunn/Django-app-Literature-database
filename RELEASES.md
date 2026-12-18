@@ -1,5 +1,34 @@
 # Releases
 
+## v1.6.5
+
+Three docstring corrections so documentation matches implementation.
+
+- **`pagehit/admin.py`** - `PageHitAdmin` docstring said rows "shouldn't
+  be edited or deleted from the admin", but the class only overrides
+  `has_add_permission` and sets every field `readonly`; it does not
+  override `has_delete_permission`, so a staff user can still delete
+  rows. Softened the docstring to state that rows can't be edited or
+  added, and that admin delete is still permitted for operator cleanup.
+  No behavioural change; a `has_delete_permission` override is a
+  separate decision for the maintainer.
+- **`items/management/commands/import_legacy_dump.py`** -
+  `_import_authorgroups` docstring said rows are "Created last so both
+  sides of the FK already exist." In `handle()` the ordering is lookup
+  models -> subclasses -> item tags -> subclass M2Ms -> authorgroups ->
+  pagehits, so `_import_pagehits` actually runs after. Reworded to
+  "Created after the lookup and subclass passes so both sides of the
+  FK already exist." - the functional claim (authors + items exist by
+  then) is unchanged.
+- **`literature/urls.py`** - `_block_media_pdf` docstring claimed the
+  Django-side block mirrors Caddy "so dev / staging / any future infra
+  change can't leak a PDF either." The route is registered only inside
+  `if settings.DEBUG:`, so in production (`DEBUG=False`) Django does
+  not serve `/media/` at all and the block is unreachable. Reworded to
+  state explicitly that the Django mirror only activates when
+  `DEBUG=True` and that the Caddy rule is the sole enforcement in
+  production. No behavioural change.
+
 ## v1.6.4
 
 Docstring corrections and one surgical bug fix, so the documentation

@@ -25,8 +25,11 @@ def _block_media_pdf(request, *args, **kwargs):
     otherwise reconstruct the media URL for a *non-public* item. The only
     sanctioned way to read a PDF is the gated ``items.view_pdf`` view, which
     checks ``Item.pdf_is_public`` first. Production enforces this in Caddy
-    (``respond /media/literature/pdf/* 404``); this mirrors it inside Django
-    so dev / staging / any future infra change can't leak a PDF either.
+    (``respond /media/literature/pdf/* 404``); the ``re_path`` below mirrors
+    it inside Django, but only when ``DEBUG=True`` (dev / staging via
+    runserver). In production (``DEBUG=False``), Django does not serve
+    ``/media/`` at all, so the block is unreachable and the Caddy rule is
+    the sole enforcement.
     """
     raise Http404("Not available")
 
