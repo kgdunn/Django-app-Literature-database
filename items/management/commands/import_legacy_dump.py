@@ -320,8 +320,8 @@ class Command(BaseCommand):
         counts: Counter,
     ) -> None:
         """AuthorGroup is the through-table linking Item.authors. Each row
-        carries (author_id, item_id, order). Created last so both sides
-        of the FK already exist.
+        carries (author_id, item_id, order). Created after the lookup and
+        subclass passes so both sides of the FK already exist.
         """
         for r in by_model.get("items.authorgroup", []):
             counts["items.authorgroup"] += 1

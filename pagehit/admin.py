@@ -5,9 +5,10 @@ from pagehit.models import PageHit
 
 @admin.register(PageHit)
 class PageHitAdmin(admin.ModelAdmin):
-    """The PageHit table is an append-only audit log: rows shouldn't be
-    edited or deleted from the admin. Phase 4 dropped the PII columns
-    (`ua_string`, `ip_address`); what's left is intentionally minimal.
+    """The PageHit table is an append-only audit log: rows can't be
+    edited or added from the admin (admin delete is still permitted for
+    operator cleanup). Phase 4 dropped the PII columns (`ua_string`,
+    `ip_address`); what's left is intentionally minimal.
     """
 
     list_display = ("datetime", "item", "item_pk", "extra_info")
