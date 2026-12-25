@@ -9,6 +9,10 @@ def get_tag_uses():
     sorted in **descending order by n_uses** (most-used tags first).
     Ties on ``n_uses`` are broken by descending ``Tag.pk``.
 
+    Tags with no associated items are omitted from the result: the inner
+    ``for item in tag.item_set.all()`` loop never runs for such tags, so
+    they never enter the aggregate.
+
     The tuple shape ``(n_uses, Tag.pk)`` is preserved so callers can re-sort
     with the builtin ``list.sort()`` if a different order is needed.
     """

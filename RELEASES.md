@@ -1,5 +1,27 @@
 # Releases
 
+## v1.6.5
+
+Docstring consistency fixes across views, template tags, and tagging
+helpers. No code logic changes; documentation only.
+
+- **`pagehit/views.py`** — `get_pagehits` aggregate branch now documents
+  that ties on `n_hits` are broken by descending `item_pk` (the
+  `sorted(...).reverse()` pattern on `(value, key)` tuples).
+- **`tagging/views.py`** — `get_tag_uses` docstring now notes that tags
+  with no associated items are silently omitted from the aggregate (the
+  inner loop over `tag.item_set.all()` never runs for them).
+- **`items/views.py`** — `view_pdf` docstring now mentions the Django-side
+  `_block_media_pdf` URL guard that mirrors Caddy's `/media/literature/pdf/*`
+  block in DEBUG, so the gating story reads correctly in every environment.
+- **`items/views.py`** — `__extract_extra__` docstring now notes that the
+  failing item is never persisted (its `save()` runs after the try/except),
+  so a retry re-attempts the same PDF; manual intervention is needed if
+  the PDF is itself broken.
+- **`items/templatetags/core_tags.py`** — `most_viewed` docstring now
+  flags that `Item.objects.get(id=pk)` will raise `Item.DoesNotExist` if
+  a `PageHit` pk refers to a deleted `Item`.
+
 ## v1.6.4
 
 Docstring corrections and one surgical bug fix, so the documentation
