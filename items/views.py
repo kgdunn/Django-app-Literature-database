@@ -285,10 +285,12 @@ def view_pdf(request, item_id):
     Default-deny: ``pdf_is_public`` defaults to False, so every item is
     non-downloadable until an admin opts it in (used for the handful of
     genuinely public / open-access documents in the catalogue). Items
-    without the flag — or without a PDF at all — 404 here. In production
-    Caddy independently 404s direct ``/media/literature/pdf/*`` access, so
-    this view (running in the gunicorn worker) is the single gate that can
-    open a copyright-cleared PDF to the public.
+    without the flag — or without a PDF at all — 404 here. In DEBUG mode
+    Django also blocks ``/media/literature/pdf/*`` via the
+    ``_block_media_pdf`` URL in ``literature/urls.py``; in production
+    Caddy does the same. This view (running in the gunicorn worker) is
+    therefore the only sanctioned route to a copyright-cleared PDF in
+    either environment.
     """
     item = Item.objects.filter(id=item_id).first()
     if item is None or not item.pdf_is_public or not item.pdf_file:
@@ -319,7 +321,10 @@ def __extract_extra__(request, item_id=None):
     that failed, and every remaining item is left untouched. Re-running
     the endpoint picks up from there because successful extractions are
     already persisted and would-be-reprocessed items are skipped by the
-    ``other_search_text`` guard above.
+    ``other_search_text`` guard above. The failing item itself is never
+    persisted (``save()`` comes after the ``try/except``), so a retry
+    re-attempts the same PDF and fails again; manual intervention is
+    needed if the PDF is itself broken.
     """
     if not request.user.is_authenticated:
         return HttpResponse("Please sign in first")

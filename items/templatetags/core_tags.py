@@ -41,6 +41,12 @@ def most_viewed(field, num=5):
     templates can render it alongside the entry. ``field`` is passed
     straight through to ``get_pagehits`` as its ``item`` argument
     (which is ignored in the aggregate branch).
+
+    Raises ``Item.DoesNotExist`` if a ``PageHit`` pk refers to a
+    deleted ``Item``. ``PageHit`` rows are append-only, so a page
+    view of an item that is later deleted leaves an unresolvable pk
+    in the aggregate; the lookup here is unfiltered and will break
+    template rendering when that happens.
     """
     top_items = get_pagehits(field)
     # top_items.sort(reverse=True)
