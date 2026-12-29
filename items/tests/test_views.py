@@ -28,7 +28,7 @@ class TestStaticPages:
         r = client.get("/about")
         assert b"mistake" in r.content.lower() or b"mistakes" in r.content.lower()
         # And the email address is the reporting channel.
-        assert b"kgdunn@gmail.com" in r.content
+        assert b"Kevin.Dunn@learnche.org" in r.content
 
     def test_healthz_returns_200_with_no_store(self, client):
         for path in ("/healthz", "/healthz/"):

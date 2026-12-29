@@ -1,5 +1,11 @@
 # Releases
 
+## v1.6.5
+
+- **`pages/templates/pages/about-page.html`** - the address for reporting
+  mistakes and suggesting references is now `Kevin.Dunn@learnche.org`
+  (was a Gmail address). Test updated to match.
+
 ## v1.6.4
 
 Docstring corrections and one surgical bug fix, so the documentation
