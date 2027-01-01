@@ -9,6 +9,10 @@ of negative tests that pin Phase-5's "no public PDF download" guarantee.
 import pytest
 from django.urls import NoReverseMatch, reverse
 
+from pagehit.views import create_hit, get_pagehits, get_search_hits
+from tagging.models import Tag
+from tagging.views import get_tag_uses
+
 
 @pytest.mark.django_db
 class TestStaticPages:
@@ -838,6 +842,42 @@ class TestTagCloud:
         # Count superscript element shows up with the right number for
         # the tag we just tagged 3 items with.
         assert 'class="lit-tag-cloud__count">3</sup>' in body
+
+
+@pytest.mark.django_db
+class TestCounts:
+    """The database does the counting behind the front page's lists."""
+
+    def test_page_views_most_viewed_first(self):
+        for pk in (1, 2, 2, 3, 3):
+            create_hit(None, pk)
+        create_hit(None, "lit-main-page")  # not an item
+
+        assert get_pagehits("item") == [(2, 3), (2, 2), (1, 1)]
+        assert get_pagehits("item", item_pk=3) == 2
+
+    def test_search_terms_are_counted_in_any_spelling(self):
+        for term in ("PLS", "pls ", "pca", "Été", "shit"):
+            create_hit(None, "haystack_search", extra_info=term)
+
+        assert get_search_hits() == [(2, "pls"), (1, "pca"), (1, "ete")]
+
+    def test_tag_uses_leave_out_unused_tags(self, journalpub_factory):
+        once, twice, _unused = (Tag.objects.create(name=name) for name in ("once", "twice", "unused"))
+        journalpub_factory(title="First", tags=[once, twice])
+        journalpub_factory(title="Second", tags=[twice])
+
+        assert get_tag_uses() == [(2, twice.pk), (1, once.pk)]
+
+
+@pytest.mark.django_db
+def test_search_uses_the_text_as_last_saved(client, journalpub_factory):
+    pub = journalpub_factory(title="Some paper", other_search_text="chromatography")
+    pub.other_search_text = "spectroscopy"
+    pub.save()
+
+    assert "Some paper" in client.get("/search?q=spectroscopy").content.decode()
+    assert "Some paper" not in client.get("/search?q=chromatography").content.decode()
 
 
 @pytest.mark.django_db

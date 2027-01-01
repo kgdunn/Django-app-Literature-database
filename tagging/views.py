@@ -1,4 +1,4 @@
-from collections import defaultdict
+from django.db.models import Count
 
 from .models import Tag
 
@@ -13,12 +13,5 @@ def get_tag_uses():
     The tuple shape ``(n_uses, Tag.pk)`` is preserved so callers can re-sort
     with the builtin ``list.sort()`` if a different order is needed.
     """
-    uses_by_pk = defaultdict(int)
-    for tag in Tag.objects.all():
-        for item in tag.item_set.all():
-            uses_by_pk[tag.pk] += 1
-
-    hit_counts = sorted((value, key) for (key, value) in uses_by_pk.items())
-    hit_counts.reverse()
-
-    return hit_counts
+    tags = Tag.objects.annotate(n_uses=Count("item")).filter(n_uses__gt=0)
+    return list(tags.order_by("-n_uses", "-pk").values_list("n_uses", "pk"))
