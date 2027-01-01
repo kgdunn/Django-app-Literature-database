@@ -3,6 +3,8 @@ import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
 
+from django.db.models import Count
+
 # Imports from other apps
 from .models import PageHit
 
@@ -88,11 +90,11 @@ def get_search_hits():
     page_hits = PageHit.objects.filter(item_pk=static_items["haystack_search"])
     hits_by_search = defaultdict(int)
 
-    for hit in page_hits:
-        term = unicodedata.normalize("NFKD", hit.extra_info or "").encode("ascii", "ignore").decode("ascii")
+    for extra_info, n_hits in page_hits.values_list("extra_info").annotate(n_hits=Count("pk")):
+        term = unicodedata.normalize("NFKD", extra_info or "").encode("ascii", "ignore").decode("ascii")
         term = term.strip().lower()
         if term not in PROFANITIES_LIST:
-            hits_by_search[term] += 1
+            hits_by_search[term] += n_hits
 
     hit_counts = sorted((value, key) for (key, value) in hits_by_search.items())
     hit_counts.reverse()
@@ -133,12 +135,7 @@ def get_pagehits(item, start_date=None, end_date=None, item_pk=None):
             .filter(item_pk=item_pk)
         )
 
-        return len(page_hits)
+        return page_hits.count()
 
-    hits_by_pk = defaultdict(int)
-    for hit in page_hits:
-        hits_by_pk[hit.item_pk] += 1
-
-    hit_counts = sorted((value, key) for (key, value) in hits_by_pk.items())
-    hit_counts.reverse()
-    return hit_counts
+    hits_by_pk = page_hits.values("item_pk").annotate(n_hits=Count("pk"))
+    return list(hits_by_pk.order_by("-n_hits", "-item_pk").values_list("n_hits", "item_pk"))

@@ -1,19 +1,19 @@
 [project]
 name = "literature"
-version = "1.6.7"
+version = "1.6.8"
 description = "The Django site behind https://literature.learnche.org — a personal literature catalogue."
 requires-python = ">=3.11"
 dependencies = [
     "django>=5.2.20,<5.3",
     "psycopg[binary]>=3.3.11,<4",
     "python-dotenv>=1.2.5",
-    "gunicorn>=26.2.0",
+    "gunicorn>=27.0.1",
     "bleach>=6.4.0",
     "pdfplumber>=0.11.11",
     # Per-account admin login throttling — issue #74. ``axes`` ships
     # its own migrations that ``manage.py migrate`` will pick up;
     # settings live in ``literature/settings/base.py`` (``AXES_*``).
-    "django-axes>=8.3.1",
+    "django-axes>=9.1.1",
 ]
 
 [dependency-groups]

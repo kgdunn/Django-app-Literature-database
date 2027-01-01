@@ -1,6 +1,7 @@
 import re
 import unicodedata
 
+from django.contrib.postgres.search import SearchVector, SearchVectorField
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator, URLValidator
 from django.db import models
@@ -37,8 +38,15 @@ def validate_doi_or_url(value):
     raise ValidationError("Enter a full URL (https://...) or a DOI starting with '10.'.")
 
 
+class ItemManager(models.Manager):
+    """Leaves ``search_vector`` in the database: only the search query needs it."""
+
+    def get_queryset(self):
+        return super().get_queryset().defer("search_vector")
+
+
 # Custom manager for the items
-class LatestItemManager(models.Manager):
+class LatestItemManager(ItemManager):
     def get_queryset(self):
         return super().get_queryset().order_by("-date_created")
 
@@ -172,7 +180,7 @@ class Publisher(models.Model):
 
 class Item(models.Model):
 
-    objects = models.Manager()  # The default manager: 'Item.objects.all()'
+    objects = ItemManager()  # The default manager: 'Item.objects.all()'
     latest_items = LatestItemManager()  # 'Item.latest_items.all()'
 
     ITEM_CHOICES = (
@@ -255,6 +263,17 @@ class Item(models.Model):
     # Contains unstructured text (auto-extracted from PDF, cut/paste, whatever)
     # to improve the user's search
     other_search_text = models.TextField(null=True, blank=True)
+
+    # The words of the three text fields, prepared for ``pages.search``. Postgres
+    # recomputes it whenever a row is saved; preparing it during each search meant
+    # reading every PDF's text again, which took seconds.
+    search_vector = models.GeneratedField(
+        expression=SearchVector("title", weight="A", config="english")
+        + SearchVector("abstract", weight="B", config="english")
+        + SearchVector("other_search_text", weight="C", config="english"),
+        output_field=SearchVectorField(),
+        db_persist=True,
+    )
 
     def __str__(self):
         if self.doi_link:
