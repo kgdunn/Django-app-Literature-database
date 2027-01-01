@@ -62,7 +62,7 @@ Django on Hetzner), not a generic CVSS score.
 - Bleach sanitisation of `Item.abstract` is in place via the `sanitise_markup` filter (allowlist: `a, b, i, em, strong, sub, sup, code, br, p, span, ul, ol, li, dl, dt, dd`).
 - App-built HTML in `Item.full_citation` / `Item.full_author_listing` / `Item.author_list_all_lastnames` is safe by construction (string concatenation of trusted model fields under admin control).
 - Search-query construction uses `SearchQuery(..., search_type="websearch")` which dispatches to Postgres' native `websearch_to_tsquery`; user input is parameterised, no raw-SQL surface.
-- CI workflow has `permissions: contents: read`, `pip-audit` runs non-blocking, third-party actions pinned by full commit SHA.
+- CI workflow has `permissions: contents: read`, `pip-audit` blocks on a known vulnerability that has a fix (since v1.6.9), third-party actions pinned by full commit SHA.
 - All runtime dependencies have lower bounds in `pyproject.toml`; `pip-audit` is in the dev group.
 
 ---
@@ -89,7 +89,7 @@ rate_limit @admin {
 }
 ```
 
-After editing: `sudo caddy validate && sudo systemctl reload caddy`.
+After editing: `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile && sudo systemctl restart caddy`.
 
 ### Cloudflare: WAF Managed Challenge on `/admin/*` — Issue #76
 

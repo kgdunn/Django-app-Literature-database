@@ -219,8 +219,10 @@ literature.learnche.org {
 }
 
 # Staging — Caddy-managed Let's Encrypt cert (DNS-only at Cloudflare so
-# the HTTP/TLS-ALPN challenge can reach origin).
+# the HTTP/TLS-ALPN challenge can reach origin). Without `tls force_automate`
+# Caddy serves the Cloudflare certificate above, as it covers the subdomains.
 test.literature.learnche.org {
+    tls force_automate
     encode zstd gzip
     reverse_proxy 127.0.0.1:8002 {
         header_up X-Forwarded-Proto https
@@ -229,29 +231,25 @@ test.literature.learnche.org {
 }
 ```
 
-Validate and reload:
+Validate, as the caddy user (as root it makes log files that Caddy cannot write):
 
 ```bash
-sudo caddy validate --config /etc/caddy/Caddyfile
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile
 ```
 
-The `log { output file ... }` block above writes to `/var/log/caddy/literature.log`. Create that file with `caddy` ownership **before** reloading — Caddy isn't allowed to create new files in `/var/log/caddy/` itself, and without this step the reload fails with `open /var/log/caddy/literature.log: permission denied`, hangs against systemd's reload timeout, and the running Caddy silently keeps serving its previous config (so Cloudflare returns 525 for the new hostname even though `caddy validate` looked fine):
+The `log { output file ... }` block above writes to `/var/log/caddy/literature.log`. Create that file with `caddy` ownership **before** the restart: Caddy isn't allowed to create new files in `/var/log/caddy/` itself. Without it the check above says `open /var/log/caddy/literature.log: permission denied`, and after a restart Caddy does not start, which takes down every site it serves:
 
 ```bash
 sudo install -d -o caddy -g caddy /var/log/caddy
 sudo install -o caddy -g caddy -m 644 /dev/null /var/log/caddy/literature.log
 ```
 
-Now reload:
+Check again, then restart. A reload fails, as the admin API is off:
 
 ```bash
-sudo systemctl reload caddy
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile && sudo systemctl restart caddy
 sudo systemctl status caddy --no-pager | head -5
-# Expect: Active: active (running). If you see "reloading" for more than
-# a second or two, the reload is hung — `systemctl status` will print the
-# real error in the Status: line. Once fixed, `sudo systemctl restart
-# caddy` (NOT another reload) clears the stuck-reload state cleanly; this
-# briefly drops the other sites Caddy fronts (~1s).
+# Expect: Active: active (running). The restart briefly drops the other sites too (~1s).
 ```
 
 Smoke-test:
@@ -417,7 +415,7 @@ Fix:
 # 1. Lock the admin API off so no further pushes can land.
 sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date -u +%Y%m%d-%H%M%S)
 sudo sed -i '1i {\n    admin off\n}\n' /etc/caddy/Caddyfile
-sudo caddy validate --config /etc/caddy/Caddyfile
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile
 
 # 2. RESTART (not reload — reload uses the API we just disabled).
 sudo systemctl restart caddy

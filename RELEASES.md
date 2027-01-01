@@ -1,5 +1,17 @@
 # Releases
 
+## v1.6.9
+
+CI stops on a known vulnerability that has a fix.
+
+- **`.github/workflows/ci.yml`** - the `pip-audit` step fails when a newer
+  version of a package fixes a known vulnerability, and lists the ones without
+  a fix. It never failed before, and the locked packages had reached 181. As a
+  deploy waits for CI, such a package also holds up the next deploy.
+- **`CLAUDE.md`**, **`docs/`** - how to apply a change to Caddy (restart, not
+  reload), and what `test.literature.learnche.org` needs for its own
+  certificate.
+
 ## v1.6.8
 
 The front page and the search took 4 to 5 seconds; both are seconds faster.
