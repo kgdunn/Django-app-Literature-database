@@ -1,5 +1,22 @@
 # Releases
 
+## v1.6.8
+
+The front page and the search took 4 to 5 seconds; both are seconds faster.
+
+- **`pagehit/views.py`**, **`tagging/views.py`** - the database counts the page
+  views, search terms and tag uses. The front page used to load every page view
+  ever recorded, and every item once per tag with its full PDF text, only to
+  count them.
+- **`items/models.py`** - new column `search_vector` (migration
+  `0012_item_search_vector`): the prepared words of title, abstract and PDF
+  text, which Postgres updates on every save. Each search used to prepare them
+  again for every item, once per author.
+- **`pages/views.py`** - the search uses that column, and looks up the authors in
+  a subquery. It finds the same items with the same scores.
+- **`pyproject.toml`**, **`uv.lock`** - gunicorn 27.0.1 (was 26.2.0) and
+  django-axes 9.1.1 (was 8.3.1), which limits failed logins.
+
 ## v1.6.7
 
 The front page no longer fails after one of the most viewed items is deleted,
