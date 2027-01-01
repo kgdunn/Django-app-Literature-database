@@ -1,5 +1,22 @@
 # Releases
 
+## v1.6.6
+
+Security updates. The locked packages had 181 known vulnerabilities in 12
+packages, 19 of them in Django 5.2.16. Two are left, both without a fix and
+both in functions this site does not call (`bleach.linkify` and Pillow's
+`ImageMath`).
+
+- **`uv.lock`** - every package updated, among them Django 5.2.20, bleach
+  6.4.0, Pillow 13.0.0, cryptography 51.0.1 and sqlparse 0.6.1. gunicorn (26)
+  and django-axes (8) stay on their major version.
+- **`pyproject.toml`** - the minimum versions follow.
+- **`.github/dependabot.yml`** - the `uv` ecosystem instead of `pip`. `pip`
+  only raised the minimum in `pyproject.toml` and left `uv.lock`, which
+  production installs from, as it was. One grouped PR a week.
+- **`Dockerfile`**, **`.github/workflows/ci.yml`** - the current
+  `python:3.14-slim` image and `setup-uv` v10.4.2.
+
 ## v1.6.5
 
 - **`pages/templates/pages/about-page.html`** - the address for reporting
