@@ -841,6 +841,24 @@ class TestTagCloud:
 
 
 @pytest.mark.django_db
+class TestMostViewed:
+    def test_front_page_skips_a_deleted_item(self, client, journalpub_factory):
+        """A deleted item leaves its page hits behind; the front page lists the others."""
+        deleted = journalpub_factory(title="Deleted paper")
+        kept = journalpub_factory(title="Kept paper")
+        for pub in (deleted, deleted, kept):
+            client.get(f"/item/{pub.pk}/{pub.slug}")
+        deleted.delete()
+
+        r = client.get("/")
+
+        assert r.status_code == 200
+        most_viewed = r.content.decode().split("<h3>Most viewed</h3>")[1].split("</section>")[0]
+        assert "Kept paper" in most_viewed
+        assert "Deleted paper" not in most_viewed
+
+
+@pytest.mark.django_db
 class TestPageHitTracking:
     """Closes umbrella #48 → Theme E (#18 + #16). Every public landing
     page now writes a PageHit; tag/author/year/journal pages capture the

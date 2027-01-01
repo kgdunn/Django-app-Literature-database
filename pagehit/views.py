@@ -107,6 +107,8 @@ def get_pagehits(item, start_date=None, end_date=None, item_pk=None):
     With ``item_pk=None`` (default), aggregates hits across every item of
     type ``"item"`` and returns a list of tuples ``[(n_hits, pk), ...]``
     sorted in **descending order by n_hits** (most-viewed items first).
+    Ties on ``n_hits`` are broken by descending ``pk``. An item that was
+    deleted since keeps its hits, so a ``pk`` may no longer exist.
 
     With ``item_pk`` set, restricts the count to that single ``(item, item_pk)``
     pair and returns the total page-view count as an integer.

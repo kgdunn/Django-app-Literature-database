@@ -46,7 +46,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, verbose=False, **options):
         started = datetime.now(timezone.utc)
-        items = Item.objects.all().only("id", "title", "pdf_file")  # author_order pulled separately
+        items = Item.objects.all().only("id", "title", "pdf_file")  # author order is read per item, below
         total = items.count()
 
         media_root = settings.MEDIA_ROOT

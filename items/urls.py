@@ -24,9 +24,10 @@ urlpatterns = [
     # 404s. Must precede the `lit-view-item` catch-all below so `/item/<id>/pdf`
     # doesn't get swallowed as a slug.
     re_path(r"^(?P<item_id>\d+)/pdf/?$", view_pdf, name="lit-public-pdf"),
-    # View an existing item: both versions of accessing the item are valid
-    # Maximum information:   http://..../23/draw-an-ellipse/
-    # Minimal working link:  http://..../23/    <-- shows latest revision
+    # View an existing item. Both links work; the short one redirects to the
+    # canonical one, as does a wrong slug:
+    # Canonical:  http://..../23/draw-an-ellipse
+    # Short:      http://..../23/
     re_path(r"^(?P<item_id>\d+)+(/)?(?P<slug>[-\w]+)?(/)?", view_item, name="lit-view-item"),
     # Extract PDF text to add to the Item object (admin-only).
     re_path(

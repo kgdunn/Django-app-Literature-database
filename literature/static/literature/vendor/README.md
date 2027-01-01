@@ -8,9 +8,10 @@ Self-hosting also removes the runtime dependency on a third-party CDN.
 | File | Library | Version | Source URL | SHA-256 |
 | --- | --- | --- | --- | --- |
 | `tex-mml-svg.js` | MathJax | 3.2.2 | `https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-svg.js` | `1f17a7ed95ff4a4b27d16bf0fb5f80b915686ee8673e82983a2876ecf8cb9fae` |
-| `echarts.min.js` | Apache ECharts | 5.5.1 | `https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js` | `e84270bd0cd5bdf60fefc26d00c2a391cb2e81f4d26a7a9ee16185a54773a3cf` |
+| `echarts.min.js` | Apache ECharts | 5.6.0 | `https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js` | `bf4a223524e40b77c304bec67e1222cf551f14880cf42c69dc046558e11c07b1` |
 
-**Last vendored:** 2026-06 (issue #79).
+**Last vendored:** 2027-01. MathJax stays on 3.2.2, the last v3: v4 loads its
+fonts at runtime, which the single-file setup below avoids.
 
 > **Refresh cadence.** There is no Dependabot for these hand-vendored files —
 > they only update when someone updates them. Rule of thumb: roughly every

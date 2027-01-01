@@ -7,7 +7,8 @@ def get_tag_uses():
     """
     Returns a list of tuples of the form:  [(n_uses, Tag.pk), ....]
     sorted in **descending order by n_uses** (most-used tags first).
-    Ties on ``n_uses`` are broken by descending ``Tag.pk``.
+    Ties on ``n_uses`` are broken by descending ``Tag.pk``. Tags without any
+    item are left out.
 
     The tuple shape ``(n_uses, Tag.pk)`` is preserved so callers can re-sort
     with the builtin ``list.sort()`` if a different order is needed.

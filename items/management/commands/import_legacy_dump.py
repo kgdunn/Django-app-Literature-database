@@ -320,8 +320,8 @@ class Command(BaseCommand):
         counts: Counter,
     ) -> None:
         """AuthorGroup is the through-table linking Item.authors. Each row
-        carries (author_id, item_id, order). Created last so both sides
-        of the FK already exist.
+        carries (author_id, item_id, order). Created after the
+        authors and the items, so both sides of the FK already exist.
         """
         for r in by_model.get("items.authorgroup", []):
             counts["items.authorgroup"] += 1
@@ -360,8 +360,8 @@ class Command(BaseCommand):
         """Merge parent ``items.item`` fields with subclass fields. The
         subclass record's ``item_ptr`` is dropped (Django sets that
         automatically when we save the subclass with ``pk=<legacy id>``).
-        Tags / authors M2Ms are also dropped here — they're applied in a
-        separate pass after the parent rows exist.
+        The M2Ms (tags, authors, editors, supervisors) are also dropped here;
+        separate passes apply them after the parent rows exist.
         """
         merged = dict(parent_fields)
         merged.update(subclass_fields)
