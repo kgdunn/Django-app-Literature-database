@@ -9,7 +9,7 @@
 #   docker-compose.prod.yml    (postgres:16-alpine)
 #   pyproject.toml + uv.lock   (Django, psycopg[binary], gunicorn,
 #                               bleach, pdfplumber, django-axes, +
-#                               dev group). Issue #81 added the `pip`
+#                               dev group). Issue #81 added the Python
 #                               ecosystem so transitive-CVE bumps no
 #                               longer wait on a manual ``uv lock
 #                               --upgrade`` from a maintainer.
@@ -26,11 +26,13 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Issue #81. Dependabot reads pyproject.toml + uv.lock under the
-  # ``pip`` ecosystem. ``uv`` is the install tool; the dep manifest
-  # itself is standard PEP-621, which is what Dependabot parses.
-  - package-ecosystem: "pip"
+  # The `uv` ecosystem updates uv.lock, which is what production installs
+  # from; `pip` only raised the minimum in pyproject.toml. One grouped PR a
+  # week, so that updates do not queue up behind each other.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    groups:
+      python:
+        patterns: ["*"]
