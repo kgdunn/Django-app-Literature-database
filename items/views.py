@@ -33,7 +33,7 @@ def _track_hit(request, item_key, slug=""):
 def _year_count_series(items_qs):
     """Year → article-count distribution for a filtered Items queryset.
 
-    Issue #27: powers the small inline-SVG sparkline rendered above the
+    Issue #27: powers the small ECharts sparkline rendered above the
     entries list on tag/author landing pages. Returns a list of
     ``(year, count)`` tuples ordered by year ascending — empty list if
     no items.
@@ -46,8 +46,8 @@ def _get_related_items(item, limit=5):
 
     Issue #36 — cheap precursor to the Phase-12 pgvector "Similar
     papers" panel. Tokenizes the current item's title + abstract into
-    alpha words ≥4 chars (filters most English stop words), caps at
-    20 words to keep the parse tree bounded, and OR-joins them as
+    alpha words ≥4 chars (filters most English stop words), dedupes
+    them, caps at 20 words to keep the parse tree bounded, and OR-joins them as
     individual ``plain`` SearchQuery objects. Cover-density ranking
     then rewards items with multiple overlapping terms clustered
     close together. Returns the top non-zero matches.
@@ -285,10 +285,11 @@ def view_pdf(request, item_id):
     Default-deny: ``pdf_is_public`` defaults to False, so every item is
     non-downloadable until an admin opts it in (used for the handful of
     genuinely public / open-access documents in the catalogue). Items
-    without the flag — or without a PDF at all — 404 here. In production
-    Caddy independently 404s direct ``/media/literature/pdf/*`` access, so
-    this view (running in the gunicorn worker) is the single gate that can
-    open a copyright-cleared PDF to the public.
+    without the flag — or without a PDF at all — 404 here. Direct
+    ``/media/literature/pdf/*`` access gives a 404 as well: from Caddy in
+    production, and from ``literature.urls._block_media_pdf`` when ``DEBUG``
+    is on. So this view is the single gate that can open a copyright-cleared
+    PDF to the public.
     """
     item = Item.objects.filter(id=item_id).first()
     if item is None or not item.pdf_is_public or not item.pdf_file:
@@ -319,7 +320,11 @@ def __extract_extra__(request, item_id=None):
     that failed, and every remaining item is left untouched. Re-running
     the endpoint picks up from there because successful extractions are
     already persisted and would-be-reprocessed items are skipped by the
-    ``other_search_text`` guard above.
+    ``other_search_text`` guard above. The item that failed is not saved, so
+    a next run tries it again, and fails again while its PDF is broken.
+
+    Without a login the response is a plain 200 with "Please sign in first",
+    not a 401, 403 or redirect.
     """
     if not request.user.is_authenticated:
         return HttpResponse("Please sign in first")

@@ -184,8 +184,9 @@ class Item(models.Model):
     )
 
     def upload_dest(instance, filename):
-        """``instance.slug`` has already been defined at this point (from
-        self.save()), so it can be safely used.
+        """Django ``upload_to`` callback: the path of an uploaded PDF, from the
+        item's slug. ``Item.save()`` sets ``instance.slug`` before Django asks
+        for the path; the name of the uploaded file is ignored.
         """
         return "literature/pdf/%s/%s.pdf" % (instance.slug[0], instance.slug)
 
@@ -317,10 +318,11 @@ class Item(models.Model):
     def author_slugs(self):
         """
         NFKD-normalised, ASCII-folded English-list-join of the item's author
-        last names. The output isn't a strict slug (spaces and commas are
-        kept); the point is only that every character is ASCII, so the
-        string is safe to embed anywhere an ASCII-only identifier is
-        needed. PDF filenames use ``Item.slug`` (see ``upload_dest``),
+        last names. Anything in a last name but word characters, spaces
+        and hyphens is dropped; the commas in the output come from the
+        join. So it isn't a strict slug; the point is only that every
+        character is ASCII, and the string is safe to embed anywhere an
+        ASCII-only identifier is needed. PDF filenames use ``Item.slug`` (see ``upload_dest``),
         not this property.
 
         1: Duncan
@@ -466,6 +468,7 @@ class Item(models.Model):
 
         Branches (checked in order after the strip):
 
+        - Empty -> returned as-is.
         - Already carries ``http://`` / ``https://`` -> returned as-is.
         - Scheme-less ``doi.org/…`` or ``dx.doi.org/…`` -> ``https://``
           prepended; the host is preserved
@@ -473,6 +476,7 @@ class Item(models.Model):
           NOT ``https://doi.org/10.xxx``).
         - Bare DOI suffix ``10.xxx`` -> rewritten to
           ``https://doi.org/10.xxx``.
+        - Anything else -> returned as-is; the validator rejects it before.
 
         See ``validate_doi_or_url`` for the accepted input shapes."""
         value = value.strip()
@@ -554,7 +558,8 @@ class Book(Item):
         """Compose the leading byline for ``full_citation``. Authors come
         first; if editors are also present (e.g. an authored monograph in an
         edited series) they're appended with the ``(ed.)`` / ``(eds.)``
-        suffix. An editors-only volume renders as "<editors> (eds.):"."""
+        suffix. An editors-only volume renders as ``<editors> (ed.)`` or
+        ``<editors> (eds.)``; ``full_citation`` adds the colon after it."""
         authors_html = self.full_author_listing
         editors_html = self.full_editor_listing
         if not editors_html:

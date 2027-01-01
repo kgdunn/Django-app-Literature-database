@@ -8,7 +8,7 @@ urlpatterns = [
     re_path(r"^admin/", admin.site.urls),
     # Major pages in the site: front page, about page, search, etc.
     re_path(r"", include("pages.urls")),
-    # Submissions: new and existing, including previous revisions.
+    # Items: detail pages, lists (by tag, author, journal, year), public PDFs.
     re_path(r"item/", include("items.urls")),
 ]
 
@@ -25,8 +25,8 @@ def _block_media_pdf(request, *args, **kwargs):
     otherwise reconstruct the media URL for a *non-public* item. The only
     sanctioned way to read a PDF is the gated ``items.view_pdf`` view, which
     checks ``Item.pdf_is_public`` first. Production enforces this in Caddy
-    (``respond /media/literature/pdf/* 404``); this mirrors it inside Django
-    so dev / staging / any future infra change can't leak a PDF either.
+    (``respond /media/literature/pdf/* 404``). This mirrors it for
+    ``DEBUG=True``, the only case in which Django itself serves ``/media/``.
     """
     raise Http404("Not available")
 

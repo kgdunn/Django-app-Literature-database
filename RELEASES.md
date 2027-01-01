@@ -1,5 +1,20 @@
 # Releases
 
+## v1.6.7
+
+The front page no longer fails after one of the most viewed items is deleted,
+and the docstring corrections of 13 open PRs in one change.
+
+- **`items/templatetags/core_tags.py`** - `most_viewed` skips items that were
+  deleted. Their `PageHit` rows stay, so the front page's "Most viewed" list
+  looked up an item that no longer existed and the page gave a 500.
+- **Docstrings and comments** in `items/`, `pagehit/`, `pages/`, `tagging/` and
+  `literature/` that no longer matched the code. The main one: Django's own
+  block on `/media/literature/pdf/` works only with `DEBUG=True`; in
+  production it is Caddy that blocks it (also corrected in `CLAUDE.md`).
+- **`literature/static/literature/vendor/`** - ECharts 5.6.0 (was 5.5.1).
+  MathJax stays on 3.2.2, the last version that is a single file.
+
 ## v1.6.6
 
 Security updates. The locked packages had 181 known vulnerabilities in 12

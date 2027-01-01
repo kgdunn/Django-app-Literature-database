@@ -2,10 +2,11 @@ from django.db import models
 
 
 class PageHit(models.Model):
-    """Records each hit (page view) of an item: whether the item is a link,
-    code snippet or library, tag, person's profile, etc.
+    """One row per page view, of two kinds (see ``pagehit.views.create_hit``):
 
-    The only requirement is that the item must have an integer primary key.
+    - an item's detail page: ``item="item"``, and ``item_pk`` is the ``Item.pk``;
+    - a shared page: ``item`` is its key in ``pagehit.views.static_items``, and
+      ``item_pk`` the negative number given there.
 
     Phase 4 trimmed the historical ``ua_string`` (User-Agent) and
     ``ip_address`` columns; the table is now privacy-respecting and

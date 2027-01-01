@@ -42,12 +42,15 @@ def most_viewed(field, num=5):
     straight through to ``get_pagehits`` as its ``item`` argument
     (which is ignored in the aggregate branch).
     """
-    top_items = get_pagehits(field)
-    # top_items.sort(reverse=True)
     out = []
-    for score, pk in top_items[:num]:
-        out.append(Item.objects.get(id=pk))
-        out[-1].score = score
+    for score, pk in get_pagehits(field):
+        if len(out) == num:
+            break
+        item = Item.objects.filter(pk=pk).first()
+        if item is None:
+            continue  # deleted since: its PageHit rows stay, as the table is append-only
+        item.score = score
+        out.append(item)
     return out
 
 
@@ -80,7 +83,7 @@ def cloud(model_or_obj, num=5):
 
     # Logarithmic scaling. Issue #34 asked for a smaller cloud overall;
     # tightening max_font from 6 → 5 narrows the rendered font-size
-    # range from ~100–170% to ~100–148%, so the most-used tags don't
+    # range from ~100–170% to ~100–151%, so the most-used tags don't
     # dwarf the rest.
     min_font, max_font = 3, 5
     slope = (max_font - min_font) / (max_uses - min_uses + 0.0)

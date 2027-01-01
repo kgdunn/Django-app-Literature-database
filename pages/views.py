@@ -76,14 +76,9 @@ def about_page(request):
 def page_404_error(request, exception=None, extra_info=""):
     """Override Django's 404 handler, because we want to log this also.
 
-    Django's handler signature changed in 1.9 to add `exception`; we accept
-    it here so the handler is callable both directly (where we pass
-    extra_info) and via the URL resolver.
-
-    ``extra_info`` is an optional human-readable message threaded into the
-    404 template's context, letting direct callers give a richer
-    explanation than Django's bare ``Resolver404``. When it is empty the
-    context falls back to ``str(exception)``.
+    ``exception`` is what the URL resolver passes, or a readable message from
+    a view that calls this directly (``items.views``). Its text is shown on
+    the 404 page, unless ``extra_info`` gives another one.
     """
     ip = get_IP_address(request)
     info = extra_info or (str(exception) if exception is not None else "")
