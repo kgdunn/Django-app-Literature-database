@@ -1,5 +1,26 @@
 # Releases
 
+## v1.6.6
+
+Docstring corrections, so the documentation and code match. No
+behaviour changes.
+
+- **`pagehit/admin.py`** - `PageHitAdmin` docstring claimed rows
+  "shouldn't be edited or deleted from the admin", but
+  `has_delete_permission` is not overridden, so deletes remain
+  possible. Reworded to "shouldn't be added or edited" (the two the
+  admin actually blocks).
+- **`items/views.py`** - `view_pdf` docstring described the
+  `/media/literature/pdf/*` 404 as production-only (Caddy). The Django
+  side enforces the same gate in every environment via
+  `_block_media_pdf` in `literature/urls.py`; docstring now names both
+  layers.
+- **`items/views.py`** - `__extract_extra__` docstring said "admin-only"
+  without spelling out the failure mode. Added a note that
+  unauthenticated callers receive a plain `200 OK` with the body
+  `"Please sign in first"` — no `401`/`403`, no redirect, no
+  `WWW-Authenticate` header.
+
 ## v1.6.5
 
 - **`pages/templates/pages/about-page.html`** - the address for reporting

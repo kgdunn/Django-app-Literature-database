@@ -285,10 +285,14 @@ def view_pdf(request, item_id):
     Default-deny: ``pdf_is_public`` defaults to False, so every item is
     non-downloadable until an admin opts it in (used for the handful of
     genuinely public / open-access documents in the catalogue). Items
-    without the flag — or without a PDF at all — 404 here. In production
-    Caddy independently 404s direct ``/media/literature/pdf/*`` access, so
-    this view (running in the gunicorn worker) is the single gate that can
-    open a copyright-cleared PDF to the public.
+    without the flag — or without a PDF at all — 404 here. Defense in
+    depth blocks direct ``/media/literature/pdf/*`` access in every
+    environment: Django's ``_block_media_pdf`` (wired in
+    ``literature/urls.py`` ahead of the ``DEBUG``-only ``static()`` media
+    handler) hard-404s the path in dev/staging/tests, and Caddy's server
+    block does the same in production. This view (running in the gunicorn
+    worker) is therefore the single gate that can open a copyright-cleared
+    PDF to the public.
     """
     item = Item.objects.filter(id=item_id).first()
     if item is None or not item.pdf_is_public or not item.pdf_file:
@@ -320,6 +324,13 @@ def __extract_extra__(request, item_id=None):
     the endpoint picks up from there because successful extractions are
     already persisted and would-be-reprocessed items are skipped by the
     ``other_search_text`` guard above.
+
+    Unauthenticated callers receive a plain ``200 OK`` with the body
+    ``"Please sign in first"`` — there is no ``401``/``403`` status, no
+    ``WWW-Authenticate`` header, and no redirect to the login page. The
+    gate is ``request.user.is_authenticated``; callers must already hold
+    a Django session (typically via ``/admin/`` login) before they hit
+    this URL.
     """
     if not request.user.is_authenticated:
         return HttpResponse("Please sign in first")

@@ -6,7 +6,7 @@ from pagehit.models import PageHit
 @admin.register(PageHit)
 class PageHitAdmin(admin.ModelAdmin):
     """The PageHit table is an append-only audit log: rows shouldn't be
-    edited or deleted from the admin. Phase 4 dropped the PII columns
+    added or edited from the admin. Phase 4 dropped the PII columns
     (`ua_string`, `ip_address`); what's left is intentionally minimal.
     """
 
